@@ -14,7 +14,7 @@ Companion 0.3.2 adds LAN browser hosting with `.\breeze-companion.cmd --web-host
 
 ## Install the companion
 
-To install the 140-voice pack with Queen Chrysalis, follow the [November 23 voice-pack instructions for PowerShell](https://github.com/ponywizard/breeze-tts-pny/releases/tag/voices-20261123). The steps below use the original 0.3.3 release bundle.
+To install the 143-voice pack with the Dazzlings and the updated Apple Bloom and Starlight Glimmer voices, follow the [December 14 voice-pack instructions for PowerShell](https://github.com/ponywizard/breeze-tts-pny/releases/tag/voices-20261214). The steps below use the original 0.3.3 release bundle.
 
 Existing 0.3.0–0.3.2 users should follow [Upgrade from 0.3.0–0.3.2](COMPANION.md#upgrade-from-030) to update the companion while keeping installed models and personal references.
 

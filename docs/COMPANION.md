@@ -4,7 +4,7 @@ Breeze Companion is a local browser interface for speech generation, personal vo
 
 ## Start
 
-For Queen Chrysalis and the full 140-voice roster, use the separate [November 23 voice-pack download and setup commands](https://github.com/ponywizard/breeze-tts-pny/releases/tag/voices-20261123) with Companion 0.3.3. The original 0.3.3 bundle instructions follow.
+For the full 143-voice roster and eight LoRAs, use the separate [December 14 voice-pack download and setup commands](https://github.com/ponywizard/breeze-tts-pny/releases/tag/voices-20261214) with Companion 0.3.3. The original 0.3.3 bundle instructions follow.
 
 Install the companion and `breeze-pny-curated-voices-20261115.tar.gz` using the [Linux setup](SERVER.md#install) or [Windows setup](WINDOWS.md#install-the-companion). Windows includes Python; Linux needs Python 3.11+. The native runtime and existing GPU/system requirements still apply.
 
@@ -76,7 +76,7 @@ The catalog pins the seven upstream GGUF files at revision `81b22bad9f05b99970e3
 | Q8 DD2 (`q8_0-dd2`) | 3.32 | Experimental |
 | Q4 DD2 (`q4_k-dd2`) | 2.46 | Experimental |
 
-These are disk sizes, not total GPU memory. Allow for inference buffers, all six adapters and other applications. Upstream describes Q8 as its recommended model and reports that experimental depth-decoder variants may improve speed but drift toward muffled output after roughly 45 seconds. See the [model card](https://huggingface.co/HoppouAI/Breeze-TTS-2.cpp) and [pinned file metadata](https://huggingface.co/api/models/HoppouAI/Breeze-TTS-2.cpp/tree/81b22bad9f05b99970e30c5ee5e4bbc52fedf2f8). Do not assume F16 improves every voice or that the smallest experimental file is the best low-memory choice.
+These are disk sizes, not total GPU memory. Allow for inference buffers, all adapters in the selected voice pack and other applications. Upstream describes Q8 as its recommended model and reports that experimental depth-decoder variants may improve speed but drift toward muffled output after roughly 45 seconds. See the [model card](https://huggingface.co/HoppouAI/Breeze-TTS-2.cpp) and [pinned file metadata](https://huggingface.co/api/models/HoppouAI/Breeze-TTS-2.cpp/tree/81b22bad9f05b99970e30c5ee5e4bbc52fedf2f8). Do not assume F16 improves every voice or that the smallest experimental file is the best low-memory choice.
 
 **Download** shows progress and supports cancellation. It does not switch the model. Interrupted downloads restart from the beginning on retry; there is no resume support. A stalled network operation may take up to its network timeout to respond to cancellation. Checksum verification finishes before activation.
 

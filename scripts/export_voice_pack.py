@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Export selected Breeze reference caches and adapters without private lab data."""
 import argparse
+import gzip
 import hashlib
 import io
 import json
@@ -16,7 +17,12 @@ from breeze_pny.files import read_json, sha
 
 def write_bundle(path, files):
     path.parent.mkdir(parents=True, exist_ok=True)
-    with tarfile.open(path, 'w:gz') as archive:
+    # Keep the release checksum independent of the output name and build time.
+    with (
+        path.open('wb') as output,
+        gzip.GzipFile(filename='', mode='wb', fileobj=output, mtime=0) as compressed,
+        tarfile.open(fileobj=compressed, mode='w') as archive,
+    ):
         for name, raw in sorted(files.items()):
             item = tarfile.TarInfo(name); item.size = len(raw); item.mode = 0o644
             archive.addfile(item, io.BytesIO(raw))

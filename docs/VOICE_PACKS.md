@@ -41,6 +41,27 @@ Companion 0.3.3 accepts the new archive on Linux and Windows. Pass `--voice-pack
 python3 scripts/build_chrysalis_pack.py --base-pack "$base_pack" --flac "$source_flac" --config "$companion_config"
 ```
 
+## December 14 voice pack
+
+The [December 14 voice pack for Companion 0.3.3](https://github.com/ponywizard/breeze-tts-pny/releases/tag/voices-20261214) extends the November 23 archive to 143 voices and eight LoRAs. It keeps the legacy speaker map intact. The three [Dazzlings Ponified 1.4](https://u.pone.rs/uqnnzkzw.pck) profiles all specify `-1`, so only their character IDs select these voices.
+
+The selected /ppp/ *Rainbow Rocks* recordings have [reviewed clean labels](https://mega.nz/folder/gVYUEZrI#6dQHH3P2cFYWm3UkQveHxQ/file/MApXkQwZ). Times below use the archive filenames. Each reference uses the full recording at its original level, converted to mono 24 kHz PCM16. All three use the base model with CFG 1 and both temperatures at 0.7.
+
+| Profile | Selected take | Source | Duration |
+| --- | --- | --- | --- |
+| `adagio_dazzle` | D · The pendants | [00:12:55](https://mega.nz/folder/jkwimSTa#_xk0VnR30C8Ljsy4RCGSig/file/D8xzWI5Y) | 5.88 s |
+| `aria_blaze` | A · Under our spell | [00:42:28](https://mega.nz/folder/jkwimSTa#_xk0VnR30C8Ljsy4RCGSig/file/ftwn2QrJ) | 7.67 s |
+| `sonata_dusk` | A · For realsies | [00:02:23](https://mega.nz/folder/jkwimSTa#_xk0VnR30C8Ljsy4RCGSig/file/mpwVXaTJ) | 3.56 s |
+
+Apple Bloom retains the [S05E17 reference](https://mega.nz/folder/jkwimSTa#_xk0VnR30C8Ljsy4RCGSig/file/Xs4jXChJ) and cache in the base archive. Starlight Glimmer switches from S09E20 to the [selected S07E04 reference](https://mega.nz/folder/jkwimSTa#_xk0VnR30C8Ljsy4RCGSig/file/vp5TDa4R) and matching audition cache. Both use their step-100 adapters at normal speed. Pinkie retains her existing playback conversion.
+
+To rebuild, supply the published November 23 archive and a stopped Q8 Companion configuration. The input directory must contain `apple-bloom-step100.gguf`, `starlight-step100.gguf`, `starlight-vp5TDa4R.wav` and `starlight_glimmer.breeze`. The audition reference directory must contain `adagio_dazzle_d.wav`, `aria_blaze_a.wav` and `sonata_dusk_a.wav`. The recipe verifies the exact input hashes, registers the three new voices in a temporary cache and validates the resulting archive.
+
+```bash
+python3 scripts/build_dazzlings_pack.py --base-pack "$base_pack" --inputs "$inputs" \
+  --references "$audition_references" --config "$companion_config"
+```
+
 ## Native patch and licensing
 
 The selected runtime is [Breeze-TTS-2.cpp v0.1.6](https://github.com/HoppouAI/Breeze-TTS-2.cpp/tree/v0.1.6), revision `87b43667ca5597f826441991e416a279ed7373b9`, with the included per-request LoRA patch. The model stays resident and adapters are selected per utterance; the build uses one generation slot. The published stock binary alone does not provide this patch's adapter acknowledgement contract.

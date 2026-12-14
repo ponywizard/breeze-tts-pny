@@ -1,6 +1,6 @@
 # Linux companion installation
 
-The companion runs Breeze-TTS-2, selects each character's reference and adapter, and streams speech to the game mod. The curated pack has 139 reference voices and six Mane Six adapters. One selected model and the adapters stay resident; synthesis uses one slot. Q8 is the default. The browser UI also manages F16, Q6, Q4 and three experimental variants.
+The companion runs Breeze-TTS-2, selects each character's reference and adapter, and streams speech to the game mod. The December 14 pack has 143 reference voices and eight adapters. One selected model and the adapters stay resident; synthesis uses one slot. Q8 is the default. The browser UI also manages F16, Q6, Q4 and three experimental variants.
 
 For Windows, use [the Windows package](WINDOWS.md), which includes Python and the game mod.
 
@@ -13,7 +13,7 @@ For Windows, use [the Windows package](WINDOWS.md), which includes Python and th
 
 ## Install
 
-To install the 140-voice pack with Queen Chrysalis, follow the [November 23 voice-pack instructions for Linux](https://github.com/ponywizard/breeze-tts-pny/releases/tag/voices-20261123). The commands below use the original 0.3.3 release bundle.
+To install the 143-voice pack with the Dazzlings and the updated Apple Bloom and Starlight Glimmer voices, follow the [December 14 voice-pack instructions for Linux](https://github.com/ponywizard/breeze-tts-pny/releases/tag/voices-20261214). The commands below use the original 0.3.3 release bundle.
 
 Existing 0.3.0–0.3.2 users should follow [Upgrade from 0.3.0–0.3.2](COMPANION.md#upgrade-from-030) to update the companion while keeping installed models and personal references.
 
