@@ -31,10 +31,10 @@ def notebook():
 
 Runs [Breeze TTS 2](https://huggingface.co/BreezeBlue/Breeze-TTS-2) with the 139 pony voices of Breeze TTS PNY (the Mane Six with their own adapters) on a Colab GPU, for players without a suitable graphics card. The game talks to it exactly as to the PC companion.
 
-**Experimental:** the automated checks use a stand-in engine; a complete T4/CUDA session through the public tunnel still needs validation. HTTPS streaming needs game mod 0.1.1, included in release v0.2.1.
+**Validated on Colab T4 (CUDA 13.0, `sm_75`):** tested end to end through the public Cloudflare tunnel and in-game (framed PCM streaming and legacy WAV). HTTPS streaming needs game mod 0.1.1 or later (the current companion release bundles 0.1.3).
 
 1. Choose **Runtime → Change runtime type → T4 GPU**.
-2. Choose **Runtime → Run all**. The first run builds the voice engine for this GPU (about 10–20 minutes) and downloads the model (3.6 GB) and the voices (112 MB). Keep this tab open.
+2. Choose **Runtime → Run all**. The first run builds the voice engine for this GPU (about 45–50 minutes on a standard T4) and downloads the model (3.6 GB) and the voices (112 MB). Keep this tab open.
 3. When **BREEZE VOICES READY** appears, copy its link (it ends in `/tts`).
 4. In the game: **Settings → AI Settings → Voices**: *Character voices via server*, Voice server *Local moss-tts*, and paste the link as the **moss-tts URL**.
 

@@ -74,7 +74,7 @@ The MOSS label is the game's existing HTTP provider setting; the companion gener
 
 Detailed instructions, offline installation, updates and troubleshooting: [Windows](docs/WINDOWS.md) · [Linux](docs/SERVER.md). To run the companion on a different computer, see [network setup](docs/SERVER.md#another-machine).
 
-No suitable GPU? The experimental [Colab notebook](docs/COLAB.md) runs the same speech service on a free Colab GPU and gives an `https://` link (game mod 0.1.3 on the current game). A complete Colab session still needs validation.
+No suitable GPU? The [Colab notebook](docs/COLAB.md) runs the speech service on a Colab T4 GPU and gives an `https://` link (game mod 0.1.3 on the current game). Validated end to end on T4/CUDA through the public tunnel and in-game; the first-run CUDA build takes about 45–50 minutes.
 
 A fresh game folder uses the game's usual saves. The optional Windows `prepare-playtest.cmd` helper creates a **separate disposable playtest profile**; it is not required for normal installation. See [isolated testing](docs/WINDOWS.md#optional-isolated-playtest).
 

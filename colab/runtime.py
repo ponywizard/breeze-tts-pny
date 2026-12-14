@@ -170,7 +170,7 @@ def build_engine(work: Path, arch: str, opener=urllib.request.urlopen) -> Path:
         if not applied:
             subprocess.run(["git", "apply", str(patch)], cwd=source, check=True)
     subprocess.run(["git", "submodule", "update", "--init", "--depth", "1", "third_party/ggml"], cwd=source, check=True)
-    print(f"Building the Breeze engine for this GPU (CUDA, sm_{arch}). This takes about 10–20 minutes the first time…", flush=True)
+    print(f"Building the Breeze engine for this GPU (CUDA, sm_{arch}). This takes about 45–50 minutes on a standard T4 the first time…", flush=True)
     started = time.monotonic()
     environment = {**os.environ, "CUDACXX": nvcc, "PATH": str(Path(nvcc).parent) + os.pathsep + os.environ.get("PATH", "")}
     generator = ["-G", "Ninja"] if shutil.which("ninja") else []

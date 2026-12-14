@@ -15,6 +15,7 @@ import json
 from pathlib import Path
 import socket
 import struct
+import subprocess
 import sys
 import tempfile
 import threading
@@ -38,10 +39,13 @@ class LocalResponse(io.BytesIO):
 
 
 def repo_opener(url, timeout=None):
-    """Serves PNY_RAW URLs from this checkout, as raw.githubusercontent.com would."""
+    """Serves PNY_RAW URLs from this repository at the pinned commit, as
+    raw.githubusercontent.com would (the working tree has moved on since)."""
     if not url.startswith(r.PNY_RAW):
         raise AssertionError("unexpected download " + url)
-    return LocalResponse((REPO / url[len(r.PNY_RAW):]).read_bytes())
+    path = url[len(r.PNY_RAW):]
+    data = subprocess.run(["git", "show", f"{r.PNY_COMMIT}:{path}"], cwd=REPO, capture_output=True, check=True).stdout
+    return LocalResponse(data)
 
 
 def make_pack(root: Path) -> Path:
@@ -155,7 +159,7 @@ class ColabTests(unittest.TestCase):
 
     def test_pinned_router_files_match_the_release(self):
         for name, digest in r.ROUTER_FILES.items():
-            self.assertEqual(hashlib.sha256((REPO / "server/breeze_pny" / name).read_bytes()).hexdigest(), digest, name)
+            self.assertEqual(hashlib.sha256((self.work / "pny/breeze_pny" / name).read_bytes()).hexdigest(), digest, name)
         self.assertEqual(self.pny.__file__, str(self.work / "pny/breeze_pny/__init__.py"))
 
     def test_health_is_the_companions_plus_prebuffer(self):

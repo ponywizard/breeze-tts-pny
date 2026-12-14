@@ -1,13 +1,13 @@
 # Breeze voices on Google Colab
 
-The experimental [Colab notebook](https://colab.research.google.com/github/ponywizard/breeze-tts-pny/blob/main/colab/Home_Equestria_Breeze_Voices.ipynb) runs the companion's speech service on a free Colab T4 GPU for players without a suitable graphics card. Its [source notebook](https://github.com/ponywizard/breeze-tts-pny/blob/main/colab/Home_Equestria_Breeze_Voices.ipynb) is on GitHub. It gives the game an `https://….trycloudflare.com/tts` link.
+The [Colab notebook](https://colab.research.google.com/github/ponywizard/breeze-tts-pny/blob/main/colab/Home_Equestria_Breeze_Voices.ipynb) runs the companion's speech service on a Colab T4 GPU for players without a suitable graphics card. Its [source notebook](https://github.com/ponywizard/breeze-tts-pny/blob/main/colab/Home_Equestria_Breeze_Voices.ipynb) is on GitHub. It gives the game an `https://….trycloudflare.com/tts` link.
 
-A complete T4/CUDA session through the public tunnel still needs validation. The automated checks use a stand-in engine. Release v0.2.1 includes game mod 0.1.1.
+Validated on a standard Colab T4 (`sm_75`, CUDA 13.0, 2 vCPU): the first-run CUDA build completed in ~49 minutes, the engine loaded all 139 voices in 8 s (~4.2 GiB VRAM), and both framed `/tts/stream` and legacy WAV `/tts` were verified through the public Cloudflare tunnel and in-game.
 
 ## Use
 
 1. Open the notebook in Colab (**File → Upload notebook**, or open it from GitHub), choose **Runtime → Change runtime type → T4 GPU**, then **Runtime → Run all**.
-2. The first run builds Breeze-TTS-2.cpp for the GPU with CUDA (about 10–20 minutes) and downloads the 3.6 GB model and the voice pack. Reruns in the same session reuse them.
+2. The first run builds Breeze-TTS-2.cpp for the GPU with CUDA (about 45–50 minutes on a standard T4) and downloads the 3.6 GB model and the voice pack. Reruns in the same session reuse them.
 3. Copy the link printed under **BREEZE VOICES READY**. In the game: **Settings → AI Settings → Voices**: *Character voices via server*, Voice server *Local moss-tts*, and paste it as the **moss-tts URL**.
 
 Home: Equestria **0.3.1.2** streams from the link with built-in lip-sync. Use game mod **0.1.3** for Breeze character routing across the full roster, including stock Ponese profiles. The current companion release bundles game mod 0.1.3. Older games without streaming use whole WAV lines by numbered speaker; only the legacy mapped voices are distinct on that path.
@@ -31,4 +31,4 @@ python3 -m unittest discover -s colab -v   # router, stream format, prebuffer, n
 python3 colab/build_notebook.py            # regenerate the notebook after editing colab/runtime.py
 ```
 
-The tests serve the router modules from this checkout (which also proves the pinned hashes) and use a stand-in engine; they do not build the engine, use a GPU or open a tunnel.
+The tests serve the router modules from the pinned router commit in this repository (which also proves the pinned hashes) and use a stand-in engine; they do not build the engine, use a GPU or open a tunnel.
