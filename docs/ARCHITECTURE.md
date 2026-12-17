@@ -1,6 +1,6 @@
 # Runtime design
 
-Game mod 0.1.3 targets Home: Equestria **0.3.1.2-maredev**. This game release already supplies framed PCM streaming, sentence grouping, live speech handoff, playback and Talking Avatar lip-sync. The mod uses those implementations and ships one narrow TTS subclass plus a client-selection entry hook for Breeze character routing.
+Game mod 0.1.4 targets Home: Equestria **0.4.0.1-maredev**. This game release already supplies framed PCM streaming, sentence grouping, live speech handoff, playback and Talking Avatar lip-sync. The mod uses those implementations and ships one narrow TTS subclass plus a client-selection entry hook for Breeze character routing.
 
 ## Script installation
 
@@ -12,7 +12,7 @@ Disabling/removing the mod and restarting restores the game's own voice selectio
 
 ## Character routing
 
-For an HTTP(S) MOSS URL ending in `/tts`, the subclass copies the speaking profile, selects TTS for that request and adds the original `character_id` to the request body. This overrides stock per-character Ponese modes, missing numbered voices and shared-speaker defaults for the full Breeze roster. It works on ordinary WAV requests before `/health` succeeds as well as on streamed requests. The original profile remains unchanged.
+For an HTTP(S) MOSS URL ending in `/tts`, the subclass copies the speaking profile, selects TTS for that request and sends the corresponding external voice ID. The mod preserves the game's streamed `character_id`. For WAV and servers without character discovery it calls the same `external_voice_id` helper. Both `purple_smart` and `twilight_sparkle` therefore use the `twilight_sparkle` recording. IDs outside the game’s compatibility map pass through unchanged. This overrides stock per-character Ponese modes, missing numbered voices and shared-speaker defaults for the full Breeze roster. It works on ordinary WAV requests before `/health` succeeds as well as on streamed requests. The original profile remains unchanged.
 
 Global Ponese and disabled-TTS settings still take precedence. Other providers and endpoint formats retain stock voice selection. Synthesis, cancellation, error fallback, stream ownership, sentence grouping, playback and mouth analysis run through the game's original code.
 

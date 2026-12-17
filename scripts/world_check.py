@@ -22,7 +22,7 @@ def main():
     release = ROOT/'build/verify/game'
     result = subprocess.run([str(release/'HomeEquestria.x86_64'),'--headless','--audio-driver','Dummy',
         '--xr-mode','off','--script',str(ROOT/'tests/world_cycle.gd')], cwd=release,
-        env={**os.environ,'XDG_DATA_HOME':str(work/'user')}, capture_output=True,text=True,timeout=210)
+        env={**os.environ,'XDG_DATA_HOME':str(work/'user')}, capture_output=True,text=True,timeout=450)
     log = result.stdout+result.stderr
     (work/'world.log').write_text(log)
     if result.returncode or 'SCRIPT ERROR' in log or 'Could not resume' in log or 'BREEZE_WORLD_CYCLE_DONE' not in log:

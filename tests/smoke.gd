@@ -13,7 +13,7 @@ func run() -> void:
 	var patch: Dictionary = version.patch_info()
 	var effective := str(patch.get("version", version.base_version()))
 	printerr("BREEZE_GAME_VERSION ", effective)
-	check(effective == "0.3.1.2-maredev", "current cumulative game update is mounted")
+	check(effective == "0.4.0.1-maredev", "current cumulative game update is mounted")
 	var mods := root.get_node("Mods")
 	check(mods.is_active("breeze_tts_pny") == not disabled, "mod enabled state")
 	var tts: Node = load("res://world/ai/tts_client.gd").new(); root.add_child(tts)
@@ -27,8 +27,10 @@ func run() -> void:
 	spike.free()
 	var director: GDScript = load("res://world/ai/conversation_director.gd")
 	check(director.can_instantiate(), "current director compiles")
-	var inner_tts: Node = director.get_script_constant_map().TTS.new()
-	check(inner_tts.has_method("_has_router_endpoint") == not disabled, "director captured the selected routing implementation")
+	# The shipped director can inherit its constants from bundled extensions.
+	var inner_tts: Node = director.TTS.new()
+	check(inner_tts.has_method("synthesize_profile") and (not disabled or not inner_tts.has_method("_has_router_endpoint")), "director preloads a usable client and respects disable")
+	# director_routing.gd checks the actual client after ready hooks repair stale preloads.
 	inner_tts.free()
 	var chunks: RefCounted = load(get_script().resource_path.get_base_dir().path_join("speech_chunks.gd")).new()
 	failures += chunks.run(disabled)

@@ -14,6 +14,9 @@ MANIFEST = json.loads((ROOT/'mods/breeze_tts_pny/mod.json').read_text())
 MOD_VERSION = MANIFEST['version']
 GAME_VERSION = MANIFEST['game_version']
 BASE_VERSION = MANIFEST['game_base_version']
+SDK_FILES = ('world/modding/mod_loader.gd', 'world/modding/bundled_mods.gd',
+             'world/modding/legacy_layer.gd', 'world/modding/scene_migrator.gd',
+             'world/names/id_alias.gd', 'tools/build/packs.gd', 'tools/modding/build_mod.gd')
 
 
 def sha(path):
@@ -47,8 +50,7 @@ def main():
     if project.exists(): shutil.rmtree(project)
     project.mkdir()
     shutil.copy2(ROOT/'project.godot', project/'project.godot')
-    for relative in ['world/modding/mod_loader.gd', 'world/modding/bundled_mods.gd',
-                     'tools/build/packs.gd', 'tools/modding/build_mod.gd']:
+    for relative in SDK_FILES:
         dest = project/relative
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(source/relative, dest)

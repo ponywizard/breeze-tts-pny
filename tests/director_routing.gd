@@ -59,15 +59,13 @@ func run() -> void:
 	check(client.live_render_finished.is_connected(_on_render_finished), "earlier render-finished connections are preserved")
 	var watch_party: bool = root.get_node("Mods").is_active("watch_party")
 	printerr("BREEZE_DIRECTOR_WATCH_PARTY ", JSON.stringify(watch_party))
-	check(initial_routing == not watch_party, "fixture exercises the earlier cached client only with Watch Party")
-	check((client.get_instance_id() != initial_client_id) == watch_party, "replace a stale client and retain an already routed client")
-	if watch_party:
-		var inherited_watch_hook := false
-		var script: Script = director.get_script()
-		while script != null:
-			if script.resource_path.contains("watch_party"): inherited_watch_hook = true
-			script = script.get_base_script()
-		check(inherited_watch_hook, "Watch Party director hook remains in the inheritance chain")
+	# Other bundled mods can also cache TTS before Breeze is applied.
+	if not initial_routing:
+		check(client.get_instance_id() != initial_client_id, "replace stale preloaded client")
+	else:
+		check(client.get_instance_id() == initial_client_id, "retain an already routed client")
+	# Extension base scripts may have numbered paths in an export.
+	check(director.has_method("_watch_party_offered") == watch_party, "Watch Party hook follows its switch")
 	var actor: Node3D = load("res://world/characters/spike/spike.gd").new()
 	root.add_child(actor); actor.set_physics_process(false)
 	var directory := "res://world/characters/background/ai/"

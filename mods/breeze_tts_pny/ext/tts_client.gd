@@ -1,5 +1,5 @@
 extends "res://world/ai/tts_client.gd"
-## 0.3.1.2 supplies streaming, playback and lip-sync. Only override stock voice routing.
+## 0.4.0.1 supplies streaming, playback and lip-sync. Only override stock voice routing.
 var _breeze_character := ""
 
 func _has_router_endpoint() -> bool:
@@ -7,7 +7,9 @@ func _has_router_endpoint() -> bool:
 
 func build_body(text: String, speaker_id: int, emotion: String) -> Dictionary:
 	var body := super.build_body(text, speaker_id, emotion)
-	if not _breeze_character.is_empty(): body["character_id"] = _breeze_character
+	# Streaming can already supply the external ID. WAV and older routers need it here.
+	if not _breeze_character.is_empty() and not body.has("character_id"):
+		body["character_id"] = ROUTING.external_voice_id(_breeze_character)
 	return body
 
 func synthesize_profile(text: String, profile: Dictionary, emotion: String, on_done: Callable) -> bool:

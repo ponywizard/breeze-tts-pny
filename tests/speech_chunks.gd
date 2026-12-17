@@ -14,8 +14,8 @@ func run(_disabled: bool) -> int:
 	var expected: Array = [short]
 	check(helper.audio_parts(short) == expected, "built-in streaming groups short reactions")
 	var director: Script = load("res://world/ai/conversation_director.gd")
-	var solo: Script = director.get_script_constant_map().SENTENCES
-	var group: Script = load("res://world/ai/director_group.gd").get_script_constant_map().SENTENCES
+	var solo: Script = director.SENTENCES
+	var group: Script = load("res://world/ai/director_group.gd").SENTENCES
 	check(solo == helper and solo.audio_parts(short) == expected, "solo director captured the selected helper")
 	check(group == helper and group.audio_parts(short) == expected, "group controller captured the selected helper")
 	var later := GDScript.new()

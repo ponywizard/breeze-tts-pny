@@ -14,11 +14,12 @@ import urllib.parse
 import urllib.request
 import zipfile
 
+import build
+
 ROOT = Path(__file__).resolve().parents[1]
 REPOSITORY = 'ponywizard/breeze-tts-pny'
 API = 'https://api.github.com/repos/' + REPOSITORY
-SDK_FILES = ('project.godot', 'world/modding/mod_loader.gd', 'world/modding/bundled_mods.gd',
-             'tools/build/packs.gd', 'tools/modding/build_mod.gd')
+SDK_FILES = ('project.godot', *build.SDK_FILES)
 
 
 class Redirects(urllib.request.HTTPRedirectHandler):

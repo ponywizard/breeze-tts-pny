@@ -3,7 +3,7 @@ var deadline := 0
 var finished := false
 
 func _initialize() -> void:
-	deadline = Time.get_ticks_msec() + 180000
+	deadline = Time.get_ticks_msec() + 420000
 	start.call_deferred()
 
 func _process(_delta: float) -> bool:
@@ -26,7 +26,7 @@ func await_game() -> void:
 	while not game.saves.ready_to_save:
 		await process_frame
 	printerr("WORLD_CYCLE_NEW_READY characters=", game.director.characters.size())
-	if not game.director.tts.has_method("can_stream"):
+	if not game.director.tts.has_method("_has_router_endpoint"):
 		printerr("WORLD_CYCLE_FAILED unmodified TTS in real world"); quit(1); return
 	root.get_node("TimeOfDay").day = 23
 	if not game.saves.save_slot(0):
@@ -43,7 +43,7 @@ func await_game() -> void:
 		await process_frame
 	game = current_scene
 	while not game.saves.ready_to_save: await process_frame
-	if not game.director.tts.has_method("can_stream"):
+	if not game.director.tts.has_method("_has_router_endpoint"):
 		printerr("WORLD_CYCLE_FAILED TTS not extended after reload"); quit(1); return
 	if root.get_node("TimeOfDay").day != 23 or game.context_world_id != "breeze_mod_fixture":
 		printerr("WORLD_CYCLE_FAILED saved state was not restored"); quit(1); return

@@ -51,6 +51,14 @@ func run() -> void:
 	if profiles.is_empty(): quit(1); return
 	printerr("BREEZE_FORCED_PONESE_PROFILES ", JSON.stringify(identities))
 
+	# Send both spellings over both transports. The HTTP fixture checks the wire IDs.
+	var aliases: Dictionary = load("res://world/names/id_alias.gd").pony_ids()
+	check(not aliases.is_empty(), "game supplies voice aliases")
+	for previous: String in aliases:
+		profiles.append({"id":previous, "voice_mode":"tts"})
+		profiles.append({"id":aliases[previous], "voice_mode":"tts"})
+	printerr("BREEZE_VOICE_ALIASES ", JSON.stringify(aliases, "", false))
+
 	for transport: String in ["wav", "stream"]:
 		var url := endpoint + ("/profiles-wav/tts" if transport == "wav" else "/profiles/tts")
 		client.configure({"provider":"moss", "url":url, "voice_mode":"auto", "chatter_fallback":false})

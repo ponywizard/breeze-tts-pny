@@ -32,7 +32,9 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_header('Content-Length', str(len(raw)))
                 self.end_headers(); self.wfile.write(raw)
                 return
-        elif self.path in {'/health', '/profiles/health'}:
+        elif self.path == '/profiles/health':
+            data.update(pcm_stream='framed-v1', native_backend='breeze', characters=143)
+        elif self.path == '/health':
             data.update(pcm_stream='framed-v1', native_backend='breeze')
         elif self.path == '/prebuffer/health':
             data.update(pcm_stream='framed-v1', native_backend='breeze', prebuffer_ms=1000)
