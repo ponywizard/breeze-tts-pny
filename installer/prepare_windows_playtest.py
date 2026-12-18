@@ -12,7 +12,7 @@ sys.path.insert(0, str(ROOT / 'server'))
 from breeze_pny.files import sha, write_json
 from breeze_pny.platforms import platform_id
 
-GAME_VERSION = '0.3.1.2-maredev'
+GAME_VERSION = '0.4.0.1-maredev'
 PROFILE = 'home-equestria-breeze-windows-playtest'
 MARKER = '; Breeze TTS PNY isolated Windows playtest'
 
@@ -48,7 +48,7 @@ def prepare(game):
     game = game.expanduser().resolve()
     executable = game / 'HomeEquestria.exe'
     if not all((game / name).is_file() for name in ('HomeEquestria.exe', 'HomeEquestria.pck', 'HomeEquestria-data.pck')):
-        raise ValueError('Choose a fresh extracted Home: Equestria 0.3.1.2 Windows folder')
+        raise ValueError('Choose a fresh extracted Home: Equestria 0.4.0.1 Windows folder')
     override = game / 'override.cfg'
     if override.exists() and not override.read_text(encoding='utf-8').startswith(MARKER):
         raise ValueError('That game folder already has override.cfg; choose a fresh extraction')
