@@ -17,6 +17,24 @@ from .platforms import acquire_lock, platform_id, runtime_environment
 from .events import capture_events
 
 
+def browser_hosts(host):
+    """Offer usable links for a wildcard listener, without requiring discovery."""
+    if host != '0.0.0.0': return [host]
+    addresses = set()
+    try:
+        for result in socket.getaddrinfo(socket.gethostname(), None, socket.AF_INET, socket.SOCK_STREAM):
+            address = ipaddress.IPv4Address(result[4][0])
+            if not (address.is_loopback or address.is_unspecified or address.is_multicast):
+                addresses.add(str(address))
+    except OSError:
+        pass
+    return ['127.0.0.1', *sorted(addresses)]
+
+
+def game_urls(host, port):
+    return [f'http://{address}:{port}/tts' for address in browser_hosts(host)]
+
+
 def get(url, timeout=3):
     with OPENER.open(url, timeout=timeout) as response:
         return json.loads(response.read(4 * 1024**2))
@@ -156,7 +174,12 @@ def _serve(config_path, host, port, native_port, run):
         # Native adapter IDs are also acknowledged on every speech response.
         if stopping.is_set(): return
         ready.set()
-        event('ready', **router.health(), tts_url=f"http://{config.get('host', '127.0.0.1')}:{config['port']}/tts")
+        urls = game_urls(*server.server_address)
+        details = {}
+        if server.server_address[0] == '0.0.0.0':
+            details['lan_urls'] = urls[1:]
+            details['lan_hint'] = f"Use this PC's LAN IPv4 address on port {server.server_port} for Quest"
+        event('ready', **router.health(), tts_url=urls[0], **details)
         while not stopping.wait(.25):
             if child.poll() is not None: raise RuntimeError('Native Breeze exited; inspect ' + str(log_path))
     finally:

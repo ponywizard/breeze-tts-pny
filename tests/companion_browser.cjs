@@ -66,6 +66,9 @@ function firstLine(stream) {
     await command('Emulation.setDeviceMetricsOverride', {width: 1200, height: 1300, deviceScaleFactor: 1, mobile: false});
     await command('Page.navigate', {url: info.url});
     await waitFor("document.getElementById('name')?.textContent === 'Derpy Hooves'");
+    if (new URL(info.url).hostname === '127.0.0.1') {
+      assert.ok(await evaluate("document.getElementById('api-address').textContent.includes('192.168.1.25:18792/tts')"));
+    }
     assert.ok(await evaluate(`document.getElementById('api-address').textContent.includes(${JSON.stringify(new URL(info.url).hostname)})`), 'API address does not follow the browser host');
     await evaluate("document.querySelector('[data-tab=voices]').click()");
     assert.equal(await evaluate("document.getElementById('remove-voice').hidden"), true, 'Stock voice exposes removal');

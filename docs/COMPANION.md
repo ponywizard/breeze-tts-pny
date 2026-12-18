@@ -1,12 +1,10 @@
-# Breeze Companion 0.3.3
+# Breeze Companion 0.3.4
 
 Breeze Companion is a local browser interface for speech generation, personal voice references and model management. It works without Home: Equestria. A single native renderer supplies the browser and the game-compatible HTTP API, so the model is loaded only once.
 
 ## Start
 
-For the full 143-voice roster and eight LoRAs, use the separate [December 14 voice-pack download and setup commands](https://github.com/ponywizard/breeze-tts-pny/releases/tag/voices-20261214) with Companion 0.3.3. The original 0.3.3 bundle instructions follow.
-
-Install the companion and `breeze-pny-curated-voices-20261115.tar.gz` using the [Linux setup](SERVER.md#install) or [Windows setup](WINDOWS.md#install-the-companion). Windows includes Python; Linux needs Python 3.11+. The native runtime and existing GPU/system requirements still apply.
+Install the companion and `breeze-pny-curated-voices-20261214.tar.gz` using the [Linux setup](SERVER.md#install) or [Windows setup](WINDOWS.md#install-the-companion). Windows includes Python; Linux needs Python 3.11+. The native runtime and existing GPU/system requirements still apply.
 
 - Windows: run `setup.cmd`, then `breeze-companion.cmd`.
 - Linux: run the installed `bin/breeze-pny serve --web` launcher.
@@ -18,23 +16,21 @@ One process owns an installation. Stop a previously running API-only companion o
 
 If startup exits with **Address already in use**, another service or SSH tunnel may own the API or web port. Use `serve --web --port 18794` to try another API port, or `--web-port 19093` for another web port. The UI opens only after both listeners start; use the complete session link the launcher prints. On Linux, `ss -ltnp '( sport = :18792 or sport = :18793 or sport = :18797 )'` identifies listeners on the default ports.
 
-The browser listener defaults to `127.0.0.1`, validates Host/Origin and requires its per-session token for API operations. `--host` controls only the game API, which has no authentication or TLS. All browser assets are bundled; no frontend packages or CDNs are required.
-
 ## LAN hosting
 
-On Windows, open PowerShell in the extracted companion folder and run:
+### Game speech on Quest or another PC
 
-```powershell
-.\breeze-companion.cmd --web-host 0.0.0.0 --no-browser
-```
+1. Start `breeze-lan.cmd` on Windows or `breeze-pny serve --web --lan` on Linux. For speech alone use `start-companion.cmd --lan` or `breeze-pny serve --lan`. Wait for the model to load.
+2. Pick the speech PC’s IPv4 address on the same network as the game. Check `ipconfig` on Windows or `ip -4 addr` on Linux if it is missing or you see multiple addresses. Replace `<PC-LAN-IP>` with that address. Open `http://<PC-LAN-IP>:18792/health` on the other device and look for `"ready": true`.
+3. Set MOSS-compatible TTS to `http://<PC-LAN-IP>:18792/tts` using your own PC address. No browser token is involved. On the PC itself, `http://127.0.0.1:18792/tts` still works.
 
-On Linux, use `breeze-pny serve --web --web-host 0.0.0.0 --no-browser`. The new `--web-host` flag accepts an IPv4 address; `0.0.0.0` listens on all IPv4 interfaces. To limit it to one interface, supply that computer's LAN IPv4 address instead of `0.0.0.0`. Without this flag, the UI remains local. Companion 0.3.1 and earlier do not have this flag.
+`--lan` binds game speech to all IPv4 interfaces for one launch. Use `--host <PC-LAN-IP>` instead to bind one interface. On **0.3.3**, use `--host 0.0.0.0` in place of `--lan`. If the health check times out, check that both devices are on the same private network, Wi-Fi client isolation is off and inbound TCP **18792** is allowed from the game device. A 503 response means you reached the server and the renderer is unavailable. Check **Models** on the PC.
 
-On the other computer, open the complete printed link with the server's LAN IP, port and `#token`: `http://<server-LAN-IP>:18793/#<token>`. With `0.0.0.0`, the launcher prints a local link and any addresses it discovers. If no suitable LAN link appears, find the server's IPv4 address with `ipconfig` on Windows and replace only `127.0.0.1` in the local link. Use a numeric IPv4 address, not the computer name. The token changes when Companion restarts.
+### Optional browser administration
 
-Allow inbound TCP **18793** (or your `--web-port`) through the server's firewall for your private LAN. This grants holders of the session link access to Generate, Voices and Models, including model deletion. Use it only on a trusted network; the web connection is HTTP. Do not forward this port from the internet.
+The browser defaults to `http://127.0.0.1:18793/`. Only add `--web-host 0.0.0.0` to the browser launcher if you want to share **Generate**, **Voices** and **Models**. Use the PC’s numeric LAN address and port **18793**. Sharing this port allows access to recordings, voice edits, model downloads and deletion. The native renderer stays on loopback.
 
-To also connect the game from another computer, add `--host 0.0.0.0`, allow TCP **18792**, and set the game's TTS URL to `http://<server-LAN-IP>:18792/tts`. Browser generation needs only the web port. The native renderer stays on loopback. These flags apply to that launch; for repeated Windows use, add them to a shortcut to `breeze-companion.cmd`.
+**Changed in 0.3.4** — To keep requiring a private link, add `--web-token`. Open the complete printed link including its `#` suffix. The token changes at restart. Without this option anyone who can connect to the browser port can administer Companion. Host and Origin checks remain active. Both services use plain HTTP. Use trusted networks and avoid internet port forwarding.
 
 ## Add a custom voice
 
@@ -96,14 +92,14 @@ Saved voices immediately apply to both Generate and the game API. The curated ar
 
 <a id="upgrade-from-030"></a>
 
-## Upgrade from 0.3.0–0.3.2
+## Upgrade
 
-Stop the running companion before updating. The game mod, native runtime, models and `breeze-pny-curated-voices-20261115.tar.gz` are unchanged; reuse your existing voice archive.
+Stop Companion and place `breeze-pny-curated-voices-20261214.tar.gz` inside or beside the extracted package. For a different pack use `--voice-pack` with a file or HTTPS URL. Optionally add `--voice-pack-sha256` followed by the expected digest. The model and runtime keep their existing verification.
 
-- **Linux:** extract the 0.3.3 archive, place the voice archive inside or beside it, and run `python3 installer/install.py --prefix /path/to/existing/installation --update` from the extracted folder.
-- **Windows:** copy the contents of the extracted 0.3.3 package into your existing package folder (the one containing `setup.cmd` and `companion/`), keeping the `companion/` directory. Place the voice archive inside or beside that folder, then run `setup.cmd --update`.
+- **Linux:** extract the 0.3.4 archive, place the voice archive inside or beside it, and run `python3 installer/install.py --prefix /path/to/existing/installation --update` from the extracted folder.
+- **Windows:** copy the contents of the extracted 0.3.4 package into your existing package folder (the one containing `setup.cmd` and `companion/`), keeping the `companion/` directory. Place the voice archive inside or beside that folder, then run `setup.cmd --update`.
 
-Setup preserves the selected model, ports and personal references and reuses verified assets. Restart using the installed launcher, retaining any port overrides such as `--port 18794`, and open its new session link. The page header should show **0.3.3**; refreshing an old running process does not load the updated Python server.
+Setup preserves the selected model, ports and personal references and reuses verified assets. Restart using the installed launcher, retaining any port overrides such as `--port 18794`, and open its new session link. The page header should show **0.3.4**; refreshing an old running process does not load the updated Python server.
 
 ## Upgrade from 0.2.1
 
@@ -111,4 +107,4 @@ Stop the companion, extract the new archive, supply the new voice archive, and r
 
 Pinkie’s new playback profile differs from the older pack. A personal Pinkie reference saved with the old profile needs to be registered and auditioned against the new profile. The installer refuses that incompatible migration before replacing the active configuration; it does not silently retime or discard the personal reference. Retain the old pack/WAV, restore a compatible curated pack selection, update, and then import that reference in Voices.
 
-A different initial model can be selected with installer `--model f16`, `--model q4_k`, etc. `--model-file` supplies a matching local file for an offline install. The selected model's pinned checksum must match. The game mod remains independently versioned at 0.1.3.
+A different initial model can be selected with installer `--model f16`, `--model q4_k`, etc. `--model-file` supplies a matching local file for an offline install. The selected model's pinned checksum must match. The game mod remains independently versioned at 0.1.4.

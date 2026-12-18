@@ -35,8 +35,11 @@ with tempfile.TemporaryDirectory(prefix='breeze-companion-browser-') as director
         wav.writeframes(struct.pack('<hh', 2000, 4000) * 48029)
     address = os.environ.get('BREEZE_TEST_WEB_ADDRESS', '127.0.0.1')
     fixture.app.api_host = '0.0.0.0'
-    server, token = create_server(fixture.app, 0, '0.0.0.0' if address != '127.0.0.1' else address)
-    print(json.dumps({'url': f'http://{address}:{server.server_port}/#{token}', 'recording': str(recording),
+    fixture.app.api_urls = ['http://127.0.0.1:18792/tts', 'http://192.168.1.25:18792/tts']
+    server, token = create_server(fixture.app, 0, '0.0.0.0' if address != '127.0.0.1' else address,
+                                  web_token=bool(os.environ.get('BREEZE_TEST_WEB_TOKEN')))
+    suffix = '#' + token if token else ''
+    print(json.dumps({'url': f'http://{address}:{server.server_port}/{suffix}', 'recording': str(recording),
                       'compressed': [], 'config': str(root / 'config.json')}), flush=True)
     try: server.serve_forever(poll_interval=.1)
     except KeyboardInterrupt: pass

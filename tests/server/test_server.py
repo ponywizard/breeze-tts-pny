@@ -94,6 +94,26 @@ class RouterChecks(unittest.TestCase):
         self.assertEqual(data['routes'], {'breeze': len(self.bank['routes'])})
         self.assertFalse(data['fallback'])
 
+    def test_lan_game_listener_without_browser_token(self):
+        with Server(('0.0.0.0', 0), handler(self.router)) as server:
+            worker = threading.Thread(target=server.serve_forever, daemon=True)
+            worker.start()
+            try:
+                address = '127.0.0.2'
+                for method, path, status in [('GET', '/health', 200), ('POST', '/tts', 200),
+                                             ('GET', '/api/state', 404), ('POST', '/api/models', 404)]:
+                    with contextlib.closing(http.client.HTTPConnection(address, server.server_port, timeout=4)) as client:
+                        body = json.dumps({'text': 'Hello', 'character_id': 'spike'}) if method == 'POST' else None
+                        client.request(method, path, body, {'Content-Type': 'application/json'})
+                        response = client.getresponse()
+                        self.assertEqual(response.status, status)
+                        raw = response.read()
+                        if path == '/tts': self.assertTrue(raw.startswith(b'RIFF'))
+                self.assertEqual(smoke(f'http://{address}:{server.server_port}', 'spike')['audio_seconds'], .5)
+            finally:
+                server.shutdown()
+                worker.join()
+
     def test_stream_and_adapter(self):
         for character, adapter in [('spike', 'base'), ('rainbow_dash', 'rainbow'), ('pinkie_pie', 'pinkie'),
                                    ('applejack', 'applejack'), ('fluttershy', 'fluttershy'), ('rarity', 'rarity'),

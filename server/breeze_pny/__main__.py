@@ -62,10 +62,14 @@ def main():
     for name in ('serve', 'doctor', 'voices'):
         sub = commands.add_parser(name); sub.add_argument('--config', type=Path, default=os.environ.get('BREEZE_PNY_CONFIG'))
         if name == 'serve':
-            sub.add_argument('--host', help='Game API IPv4 bind address (does not change the web UI)')
+            bind = sub.add_mutually_exclusive_group()
+            bind.add_argument('--lan', dest='host', action='store_const', const='0.0.0.0',
+                              help='Serve game speech on all IPv4 interfaces for Quest or another PC on a trusted LAN')
+            bind.add_argument('--host', help='Game API IPv4 bind address (does not change the web UI)')
             sub.add_argument('--port', type=int); sub.add_argument('--native-port', type=int)
             sub.add_argument('--web', action='store_true', help='Open Breeze Companion: Generate, Voices and Models')
-            sub.add_argument('--web-host', default='127.0.0.1', help='Web UI IPv4 bind address (default: 127.0.0.1; use 0.0.0.0 for LAN access)')
+            sub.add_argument('--web-host', default='127.0.0.1', help='Browser administration bind address (default: 127.0.0.1)')
+            sub.add_argument('--web-token', action='store_true', help='Require a random token in the Companion browser link')
             sub.add_argument('--web-port', type=int, default=18793)
             sub.add_argument('--no-browser', action='store_true')
             sub.add_argument('--reference-directory', type=Path)
@@ -83,10 +87,11 @@ def main():
     if args.action != 'smoke' and args.config is None: parser.error('Supply --config or use the installed launcher')
     try:
         if args.action == 'serve':
+            if args.web_token and not args.web: parser.error('--web-token requires --web')
             if args.web:
                 from .web import run
                 run(args.config, args.host, args.port, args.native_port, args.web_port, not args.no_browser,
-                    args.reference_directory, web_host=args.web_host)
+                    args.reference_directory, web_host=args.web_host, web_token=args.web_token)
             else: serve(args.config, args.host, args.port, args.native_port)
         elif args.action == 'voice-library':
             from .voice_library import run

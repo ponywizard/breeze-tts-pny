@@ -11,7 +11,7 @@ function status(message, error = false) {
   $('status').className = error ? 'error' : '';
 }
 async function request(path, data) {
-  const options = {headers: {'X-Breeze-Token': token}};
+  const options = {headers: token ? {'X-Breeze-Token': token} : {}};
   if (data !== undefined) {
     options.method = 'POST';
     options.headers['Content-Type'] = 'application/json';
@@ -316,6 +316,10 @@ async function refresh() {
     const apiHost = state.api_host === '0.0.0.0' ? location.hostname : state.api_host;
     const localOnly = /^127\./.test(apiHost) && !/^127\./.test(location.hostname);
     $('api-address').textContent = `TTS API${localOnly ? ' on server' : ''}: http://${apiHost}:${state.api_port}/tts${localOnly ? ' (LAN access is off)' : ''}`;
+    if (state.api_host === '0.0.0.0' && /^127\./.test(location.hostname)) {
+      const lan = state.api_urls.slice(1);
+      $('api-address').textContent += ' · Quest / LAN: ' + (lan.join(' or ') || 'replace 127.0.0.1 with this PC’s LAN IPv4 address');
+    }
     const loaded = state.models.find(item => item.loaded);
     $('engine').textContent = state.ready ? `${loaded?.name || 'Model'} ready` : state.phase === 'loading' ? 'Loading model…' : state.phase === 'error' ? 'Renderer stopped' : 'Model unloaded';
     if (first) { select('derpy_hooves'); renderVoices(); }
@@ -386,7 +390,7 @@ $('generate').onclick = async () => {
   $('generation-note').textContent = 'Generating…'; status('Generating ' + name + '…');
   const started = performance.now();
   try {
-    const response = await fetch('/tts', {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Breeze-Token': token},
+    const response = await fetch('/tts', {method: 'POST', headers: {'Content-Type': 'application/json', ...(token && {'X-Breeze-Token': token})},
       body: JSON.stringify({character_id: character, text, seed, direction}), signal: generation.signal});
     if (!response.ok) throw new Error((await response.json()).error || 'Generation failed');
     showAudio('generated-audio', await response.blob());

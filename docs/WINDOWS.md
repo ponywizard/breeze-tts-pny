@@ -1,24 +1,22 @@
 # Windows installation
 
-This package targets Windows 10/11 x86_64 and Home: Equestria `0.3.1.2-maredev` with Godot 4.5. You need an AVX2-capable CPU and a working Vulkan GPU driver. Python and the native runtime are included; no compiler, pip or separate Python installation is needed.
+This package targets Windows 10/11 x86_64 and Home: Equestria `0.4.0.1-maredev` with Godot 4.5. You need an AVX2-capable CPU and a working Vulkan GPU driver. Python and the native runtime are included; no compiler, pip or separate Python installation is needed.
 
-Game mod **0.1.3** is shipping for **Windows user playtesting**, in flatscreen and PCVR. It has not been personally playtested on Windows with game 0.3.1.2. Earlier 0.1.1 native flatscreen playtesting passed on an RX 6700 XT; that is historical coverage. [Validation details](VALIDATION.md) record the distinction.
+Game mod **0.1.4** is shipping for **Windows user playtesting**, in flatscreen and PCVR. It has not been personally playtested on Windows with game 0.4.0.1. Earlier 0.1.1 native flatscreen playtesting passed on an RX 6700 XT; that is historical coverage. [Validation details](VALIDATION.md) record the distinction.
 
 ## Breeze Companion UI
 
 After setup, run **`breeze-companion.cmd`** for Generate, Voices and Models. The browser and the game API share the loaded model. You can use the companion without the game. `start-companion.cmd` remains the API-only launcher; close one before starting the other. [Complete UI guide](COMPANION.md).
 
-In 0.3.3, select an added custom voice in **Voices** and choose **Remove voice** to remove it independently of later additions or edits. **Undo last change** restores it. Existing recordings and voice-pack snapshots are retained.
+Select an added voice in **Voices** and choose **Remove voice** to remove it independently. **Undo last change** restores it.
 
-Companion 0.3.2 adds LAN browser hosting with `.\breeze-companion.cmd --web-host 0.0.0.0 --no-browser` from PowerShell in this folder. Open the full session link using this PC's LAN IPv4 address on the other computer, and allow TCP port 18793 on your private network. Add `--host 0.0.0.0` to also expose the game API on port 18792. See [LAN hosting](COMPANION.md#lan-hosting) for details. **Voices → Add voice** also adds new named voices from your own reference recordings; see [custom voices](COMPANION.md#add-a-custom-voice).
+For Quest or another PC, use `breeze-lan.cmd` instead of the normal launcher. Allow inbound TCP 18792 on your private network. Enter `http://<PC-LAN-IP>:18792/tts` in the game. [LAN setup and optional browser sharing](COMPANION.md#lan-hosting)
 
 ## Install the companion
 
-To install the 143-voice pack with the Dazzlings and the updated Apple Bloom and Starlight Glimmer voices, follow the [December 14 voice-pack instructions for PowerShell](https://github.com/ponywizard/breeze-tts-pny/releases/tag/voices-20261214). The steps below use the original 0.3.3 release bundle.
+Existing 0.3.0–0.3.3 users should follow [Upgrade from 0.3.0–0.3.3](COMPANION.md#upgrade) to update the companion while keeping installed models and personal references.
 
-Existing 0.3.0–0.3.2 users should follow [Upgrade from 0.3.0–0.3.2](COMPANION.md#upgrade-from-030) to update the companion while keeping installed models and personal references.
-
-1. Download `breeze-tts-pny-0.3.3-windows-x86_64.zip` and `breeze-pny-curated-voices-20261115.tar.gz` from the same 0.3.3 release package. The ZIP includes game mod `breeze_tts_pny-0.1.3-windows-x86_64.pck`; it is also available from the [mod release](https://github.com/ponywizard/breeze-tts-pny/releases/tag/mod-v0.1.3). `WINDOWS-SHA256SUMS` records the expected download hashes.
+1. Download `breeze-tts-pny-0.3.4-windows-x86_64.zip` and `breeze-pny-curated-voices-20261214.tar.gz` from the same 0.3.4 release package. The ZIP includes game mod `breeze_tts_pny-0.1.4-windows-x86_64.pck`; it is also available from the [mod release](https://github.com/ponywizard/breeze-tts-pny/releases/tag/mod-v0.1.4). `WINDOWS-SHA256SUMS` records the expected download hashes.
 2. Extract the ZIP to a user-owned folder, such as `C:\BreezePNY`. Place the voice-pack `.tar.gz` **inside that extracted folder**, alongside `setup.cmd`. Leave the voice pack compressed. Keep the folder in its intended location before setup.
 3. Run `setup.cmd`. The companion installs in the folder's `companion` subdirectory. Setup copies the voices and adapters, downloads the pinned Q8 model (about 3.6 GB), and verifies the files. Allow at least 6 GB of free space and keep the setup window open until it finishes. Progress and checksum verification are shown in the terminal.
 4. Run `breeze-companion.cmd` for the UI, or `start-companion.cmd` for API-only operation. Wait for the model to be ready. Leave this window open while playing; Ctrl+C stops the companion and its owned native process.
@@ -34,7 +32,7 @@ The file must match the selected catalog model’s pinned SHA-256. Add `--model 
 ## Install and configure the game mod
 
 1. Start the supported game and open **Settings → Mods → Open mods folder**.
-2. Copy `breeze_tts_pny-0.1.3-windows-x86_64.pck` from the current mod release into that folder. Keep one copy of Breeze TTS PNY and remove previous development PCM/playback/optimization packs. Restart the game.
+2. Copy `breeze_tts_pny-0.1.4-windows-x86_64.pck` from the current mod release into that folder. Keep one copy of Breeze TTS PNY and remove previous development PCM/playback/optimization packs. Restart the game.
 3. Select the MOSS-compatible TTS provider, enable TTS and automatic voices, and set its URL to `http://127.0.0.1:18792/tts`.
 4. Start the companion before loading a world, then check a conversation. Configure in flatscreen first if that is easier before using PCVR.
 
@@ -55,11 +53,11 @@ Listen to the WAV files. The first command should report adapter `pinkie`, and t
 
 To browse or replace a reference, use **Voices** in Breeze Companion. The [voice library](VOICE_LIBRARY.md) handles audio conversion, previews, saving and undo. Saved changes apply immediately. The separate legacy `voice-library.cmd` utility still requires stopping the companion first.
 
-When upgrading from the published 0.2.1 ZIP, replace its older 0.1.1 game mod with the included 0.1.3 pack. Keep only one Breeze game pack installed. The 0.3.0 companion adds the new Pinkie voice pack and model selection; the native runtime remains the same.
+Keep one Breeze game pack installed. Replace earlier copies with the included 0.1.4 pack when upgrading to Home: Equestria 0.4.0.1.
 
 ## Optional isolated playtest
 
-Use this only when you want a disposable profile instead of your normal game saves. The current bundle contains the updated helper and 0.1.3 game pack. Extract a fresh supported Windows game release and run:
+Use this only when you want a disposable profile instead of your normal game saves. The current bundle contains the updated helper and 0.1.4 game pack. Extract a fresh supported Windows game release and run:
 
 ```powershell
 .\prepare-playtest.cmd "C:\path\to\fresh\game"

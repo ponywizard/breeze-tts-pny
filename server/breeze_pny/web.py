@@ -1,4 +1,4 @@
-"""Token-protected management UI; the game API has its own listener."""
+"""Management UI with optional link authentication. The game API has its own listener."""
 import base64
 import binascii
 import hmac
@@ -7,36 +7,22 @@ import json
 from pathlib import Path
 import secrets
 import signal
-import socket
 import threading
 import time
 from urllib.parse import parse_qs, urlsplit
 import webbrowser
 
 from .companion import Companion
+from .service import browser_hosts, game_urls
 from .events import capture_events, event
 from .router import Server, handler
 
 STATIC = Path(__file__).with_name('web')
 
 
-def browser_hosts(host):
-    """Offer usable links for a wildcard listener, without requiring discovery."""
-    if host != '0.0.0.0': return [host]
-    addresses = set()
-    try:
-        for result in socket.getaddrinfo(socket.gethostname(), None, socket.AF_INET, socket.SOCK_STREAM):
-            address = ipaddress.IPv4Address(result[4][0])
-            if not (address.is_loopback or address.is_unspecified or address.is_multicast):
-                addresses.add(str(address))
-    except OSError:
-        pass
-    return ['127.0.0.1', *sorted(addresses)]
-
-
-def create_server(companion, port=18793, host='127.0.0.1'):
+def create_server(companion, port=18793, host='127.0.0.1', *, web_token=False):
     host = str(ipaddress.IPv4Address(host))
-    token = secrets.token_urlsafe(32)
+    token = secrets.token_urlsafe(32) if web_token else ''
     base = handler(companion.router)
 
     class Handler(base):
@@ -57,7 +43,8 @@ def create_server(companion, port=18793, host='127.0.0.1'):
             origin = f'http://{self.connection.getsockname()[0]}:{self.server.server_port}'
             return (self.headers.get_all('Host', []) == [origin[7:]]
                     and self.headers.get_all('Origin', [origin]) == [origin]
-                    and hmac.compare_digest(self.headers.get('X-Breeze-Token', '').encode(), token.encode()))
+                    and (not token or (len(self.headers.get_all('X-Breeze-Token', [])) == 1
+                                       and hmac.compare_digest(self.headers['X-Breeze-Token'].encode(), token.encode()))))
 
         def do_GET(self):
             route = urlsplit(self.path)
@@ -138,7 +125,7 @@ def create_server(companion, port=18793, host='127.0.0.1'):
 
 
 def run(config_path, host=None, port=None, native_port=None, web_port=18793, open_browser=True, reference_directory=None,
-        web_host='127.0.0.1'):
+        web_host='127.0.0.1', *, web_token=False):
     web_host = str(ipaddress.IPv4Address(web_host))
     companion = Companion(config_path, reference_directory, native_port)
     servers, threads, previous = [], [], {}
@@ -154,7 +141,8 @@ def run(config_path, host=None, port=None, native_port=None, web_port=18793, ope
             raise ValueError('API, web and native ports must differ')
         api = Server((api_host, api_port), handler(companion.router)); servers.append(api)
         companion.api_host, companion.api_port = api_host, api.server_port
-        web, token = create_server(companion, web_port, web_host); servers.append(web)
+        companion.api_urls = game_urls(api_host, api.server_port)
+        web, token = create_server(companion, web_port, web_host, web_token=web_token); servers.append(web)
         for server in servers:
             thread = threading.Thread(target=server.serve_forever, daemon=True)
             thread.start(); threads.append(thread)
@@ -162,12 +150,18 @@ def run(config_path, host=None, port=None, native_port=None, web_port=18793, ope
         if hasattr(signal, 'SIGBREAK'): signals.append(signal.SIGBREAK)
         for sig in signals:
             previous[sig] = signal.signal(sig, lambda *_: companion.stopping.set())
-        urls = [f'http://{address}:{web.server_port}/#{token}' for address in browser_hosts(web_host)]
+        suffix = '#' + token if token else ''
+        urls = [f'http://{address}:{web.server_port}/{suffix}' for address in browser_hosts(web_host)]
         for url in urls:
             print('Breeze Companion: ' + url, flush=True)
-        if web_host == '0.0.0.0':
-            print('LAN: use this computer\'s LAN IPv4 address in the link, keeping the port and #token.', flush=True)
-        print(f'TTS API: http://{api_host}:{api.server_port}/tts', flush=True)
+        if not ipaddress.IPv4Address(web_host).is_loopback and not token:
+            print('Warning: anyone who can reach the browser port can edit voices and manage models. '
+                  'Use --web-token to require a private link.', flush=True)
+        for url in companion.api_urls:
+            print('TTS API: ' + url, flush=True)
+        if api_host == '0.0.0.0':
+            print(f"Quest: use this PC's LAN IPv4 address on port {api.server_port} with /tts. "
+                  "Game access is open on all IPv4 interfaces.", flush=True)
         print('Keep this terminal open. Ctrl+C stops the companion.', flush=True)
         with capture_events(logs / ('companion-web-' + str(time.time_ns()) + '.jsonl')):
             if companion.config.get('autoload', True): companion.submit('load')

@@ -66,6 +66,7 @@ def main():
           'if not exist "companion\\bin\\breeze-pny.cmd" (\n  echo Run setup.cmd first.\n  pause\n  exit /b 1\n)\n'
           'call "companion\\bin\\breeze-pny.cmd" serve --web %*\n'
           'set "result=%errorlevel%"\npopd\nif not "%BREEZE_PNY_NO_PAUSE%"=="1" pause\nexit /b %result%\n')
+    batch('breeze-lan.cmd', 'call "%~dp0breeze-companion.cmd" --lan %*\nexit /b %errorlevel%\n')
     batch('prepare-playtest.cmd', 'pushd "%~dp0" || exit /b 1\n'
           '"python\\python.exe" -X utf8 "installer\\prepare_windows_playtest.py" %*\n'
           'set "result=%errorlevel%"\npopd\nif not "%BREEZE_PNY_NO_PAUSE%"=="1" pause\nexit /b %result%\n')
@@ -81,6 +82,8 @@ Windows PCVR is untested and ships with case-by-case support.
 Read docs/WINDOWS.md for setup, requirements and test coverage.
 Place the curated voice-pack archive beside this folder or inside it.
 Run setup.cmd, then breeze-companion.cmd for Generate, Voices and Models.
+For Quest or another PC on a trusted network, use breeze-lan.cmd instead.
+Use the PC's LAN IPv4 address on port 18792 with /tts. Browser controls stay local.
 For API-only use, run start-companion.cmd. Wait for the ready event.
 Run check-voice.cmd --character pinkie_pie --output pinkie-test.wav
 Copy the .pck from game-mod into Settings > Mods > Open mods folder, then restart.

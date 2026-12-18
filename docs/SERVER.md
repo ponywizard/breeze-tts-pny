@@ -13,23 +13,21 @@ For Windows, use [the Windows package](WINDOWS.md), which includes Python and th
 
 ## Install
 
-To install the 143-voice pack with the Dazzlings and the updated Apple Bloom and Starlight Glimmer voices, follow the [December 14 voice-pack instructions for Linux](https://github.com/ponywizard/breeze-tts-pny/releases/tag/voices-20261214). The commands below use the original 0.3.3 release bundle.
-
-Existing 0.3.0–0.3.2 users should follow [Upgrade from 0.3.0–0.3.2](COMPANION.md#upgrade-from-030) to update the companion while keeping installed models and personal references.
+Existing 0.3.0–0.3.3 users should follow [Upgrade from 0.3.0–0.3.3](COMPANION.md#upgrade) to update the companion while keeping installed models and personal references.
 
 Download these matching release files:
 
-- `breeze-tts-pny-server-0.3.3-linux-x86_64.tar.gz`
-- `breeze-pny-curated-voices-20261115.tar.gz`
-- `breeze_tts_pny-0.1.3-linux-x86_64.pck` for the game
+- `breeze-tts-pny-server-0.3.4-linux-x86_64.tar.gz`
+- `breeze-pny-curated-voices-20261214.tar.gz`
+- `breeze_tts_pny-0.1.4-linux-x86_64.pck` for the game
 
 `SERVER-SHA256SUMS` records the companion/voice archive hashes; `SHA256SUMS` records the game-pack hash. The native runtime is included in the companion archive.
 
 Extract the server archive, put the voice-pack `.tar.gz` inside the extracted folder alongside `installer/`, and leave the voice pack compressed:
 
 ```bash
-tar -xzf breeze-tts-pny-server-0.3.3-linux-x86_64.tar.gz
-cd breeze-tts-pny-server-0.3.3-linux-x86_64
+tar -xzf breeze-tts-pny-server-0.3.4-linux-x86_64.tar.gz
+cd breeze-tts-pny-server-0.3.4-linux-x86_64
 # Copy the downloaded voice archive into this directory before continuing.
 breeze_pny_prefix="${XDG_DATA_HOME:-$HOME/.local/share}/breeze-tts-pny"
 python3 installer/install.py --prefix "$breeze_pny_prefix"
@@ -39,11 +37,11 @@ Setup verifies the runtime, imports the voices/adapters, downloads and verifies 
 
 For an offline model, add `--model-file /path/to/breeze-tts-2-q8_0.gguf`. The hash must match the selected catalog model. Use `--model f16`, `--model q6_k` or `--model q4_k` to select another variant at installation; the default is Q8. Verified installed files are reused; a failed download leaves verified assets intact. Downloads restart from the beginning on retry.
 
-The voice archive may also be beside the extracted server folder. Custom locations use `--voice-pack` or `--runtime-bundle`; HTTPS URLs also require their corresponding `--voice-pack-sha256` or `--runtime-sha256`. A release base URL can be supplied with `--release-base-url`.
+Place the compressed voice archive inside or beside the extracted folder. `--voice-pack` accepts another local file or HTTPS URL. Use `--voice-pack-sha256` only if you want to compare the archive to a specific digest. Setup still checks the unpacked asset inventory. A custom HTTPS runtime requires `--runtime-sha256`.
 
 ## Browser UI and standalone generation
 
-Use the installed launcher with `serve --web`. This opens **Breeze Companion**, with Generate, Voices and Models tabs, and also serves the usual game API. The game is optional. Use the full link printed in the terminal, including its session token. `--no-browser` only prints the link; `--web-port 19093` changes the UI port. The UI defaults to loopback independently of the game API's host. Companion 0.3.2 adds [`--web-host` for LAN browser access](COMPANION.md#lan-hosting).
+Use `serve --web` to open Generate, Voices and Models at `http://127.0.0.1:18793/`. Add `--no-browser` to print the link without opening it. `--web-port` changes the browser port.
 
 See [the Companion guide](COMPANION.md) for model downloads, switching, unloading, speech downloads and reference editing. Close any separately running companion or old voice-library utility first; one process owns an installation. Ctrl+C stops it.
 
@@ -100,7 +98,7 @@ ssh -N -L 127.0.0.1:18792:127.0.0.1:18792 user@inference-machine
 
 Keep this terminal open. The game still uses `http://127.0.0.1:18792/tts`. On a trusted LAN, `serve --host 0.0.0.0` exposes the router for the game to use that machine's LAN IP. The HTTP interface has no authentication or TLS; native synthesis remains on loopback.
 
-For direct LAN browser access in Companion 0.3.2, use `serve --web --web-host 0.0.0.0 --no-browser`. Add `--host 0.0.0.0` if the game also connects over the LAN. See [LAN hosting](COMPANION.md#lan-hosting) for session links and firewall setup.
+For Quest or another computer, run `breeze-pny serve --lan`. Add `--web` for a local browser. [LAN setup, browser permissions and troubleshooting](COMPANION.md#lan-hosting)
 
 ## Updates, logs and removal
 

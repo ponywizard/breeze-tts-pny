@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'server'))
 from breeze_pny import __version__
 from breeze_pny.bank import load_bank
-from breeze_pny.files import acquire, read_json, relative, sha, unpack, verify_files, write_json
+from breeze_pny.files import acquire, acquire_voice_pack, read_json, relative, sha, unpack, verify_files, write_json
 from breeze_pny.platforms import acquire_lock, default_prefix, platform_id
 from breeze_pny.voice_edit import preserve_custom_voices
 from breeze_pny.models import CATALOG, BASE_URL, by_digest, choose as choose_model, compatible
@@ -36,11 +36,14 @@ def progress(label):
 
 
 def bundle(source, digest, prefix, category):
-    if not digest:
-        if str(source).startswith('https://'): raise ValueError('Remote bundles require a release SHA-256')
-        digest = sha(source)
-    archive = acquire(source, prefix / 'cache' / (digest + '.tar.gz'), digest, 512 * 1024**2,
-                      progress=progress('native runtime' if category == 'runtimes' else 'voice pack'))
+    if category == 'voice-packs':
+        archive, digest = acquire_voice_pack(source, prefix / 'cache', digest, progress('voice pack'))
+    else:
+        if not digest:
+            if str(source).startswith('https://'): raise ValueError('Remote runtimes require a release SHA-256')
+            digest = sha(source)
+        archive = acquire(source, prefix / 'cache' / (digest + '.tar.gz'), digest, 512 * 1024**2,
+                          progress=progress('native runtime'))
     destination = prefix / 'assets' / category / digest
     if not destination.exists(): unpack(archive, destination)
     return destination
@@ -64,10 +67,11 @@ def install(args):
             if supplied: return supplied, digest
             item = release.get(name)
             if not item: raise ValueError('Supply --' + name.replace('_', '-') + ' when installing from source')
+            pin = digest if name == 'voice_pack' else item['sha256']
             for directory in (ROOT, ROOT.parent):
                 candidate = directory / item['file']
-                if candidate.exists(): return str(candidate), item['sha256']
-            if args.release_base_url: return args.release_base_url.rstrip('/') + '/' + item['file'], item['sha256']
+                if candidate.exists(): return str(candidate), pin
+            if args.release_base_url: return args.release_base_url.rstrip('/') + '/' + item['file'], pin
             raise ValueError('Place ' + item['file'] + ' beside the extracted server folder, or supply --release-base-url')
         runtime_source, runtime_sha = choose('runtime_bundle', args.runtime_bundle, args.runtime_sha256)
         bank_source, bank_sha = choose('voice_pack', args.voice_pack, args.voice_pack_sha256)
@@ -145,8 +149,9 @@ def install(args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--prefix', type=Path, default=default_prefix())
-    for name in ('runtime-bundle', 'runtime-sha256', 'voice-pack', 'voice-pack-sha256', 'release-base-url', 'python'):
+    for name in ('runtime-bundle', 'runtime-sha256', 'voice-pack', 'release-base-url', 'python'):
         parser.add_argument('--' + name)
+    parser.add_argument('--voice-pack-sha256', help='Optionally verify the selected voice archive against this SHA-256')
     parser.add_argument('--model-file', type=Path)
     parser.add_argument('--model', choices=tuple(CATALOG), help='Startup model (default: preserve on update, Q8 on new installs)')
     parser.add_argument('--update', action='store_true')

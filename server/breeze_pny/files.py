@@ -57,6 +57,50 @@ def verify_files(root, inventory):
             raise ValueError('Missing or changed asset: ' + name)
 
 
+def _transfer(source, temporary, max_bytes, progress, cancelled=None):
+    if str(source).startswith('https://'):
+        stream = OPENER.open(str(source), timeout=60)
+    elif '://' in str(source):
+        raise ValueError('Downloads require HTTPS')
+    else:
+        stream = Path(source).open('rb')
+    size = getattr(stream, 'headers', {}).get('Content-Length')
+    try: expected = int(size) if size is not None else os.fstat(stream.fileno()).st_size
+    except (AttributeError, OSError, ValueError): expected = None
+    total, next_report = 0, 0.0
+    phase = 'downloading' if str(source).startswith('https://') else 'copying'
+    with stream, temporary.open('wb') as output:
+        while chunk := stream.read(1024 * 1024):
+            if cancelled and cancelled.is_set():
+                raise InterruptedError('Download cancelled')
+            total += len(chunk)
+            if total > max_bytes:
+                raise ValueError('Asset exceeds size limit')
+            output.write(chunk)
+            if progress and time.monotonic() >= next_report:
+                progress(phase, total, expected)
+                next_report = time.monotonic() + 1
+    return total
+
+
+def acquire_voice_pack(source, cache, digest=None, progress=None):
+    """Identify the archive by its actual content. Only compare a caller-supplied pin."""
+    if digest is not None and not re.fullmatch('[0-9a-fA-F]{64}', digest):
+        raise ValueError('Invalid voice pack SHA-256')
+    cache.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=cache) as work:
+        temporary = Path(work) / 'voice-pack.tar.gz'
+        total = _transfer(source, temporary, 512 * 1024**2, progress)
+        if digest and progress: progress('verifying', total, total)
+        actual = sha(temporary)
+        if digest and actual != digest.lower():
+            raise ValueError('Voice pack checksum mismatch')
+        archive = cache / (actual + '.tar.gz')
+        temporary.replace(archive)
+        if progress: progress('ready', total, total)
+        return archive, actual
+
+
 def acquire(source, destination, digest, max_bytes=5 * 1024**3, *, progress=None, cancelled=None):
     """Copy or download atomically; never install an unverified partial file."""
     destination = Path(destination)
@@ -70,28 +114,7 @@ def acquire(source, destination, digest, max_bytes=5 * 1024**3, *, progress=None
             return destination
     temporary = destination.with_name(destination.name + '.partial')
     try:
-        if str(source).startswith('https://'):
-            stream = OPENER.open(str(source), timeout=60)
-        elif '://' in str(source):
-            raise ValueError('Downloads require HTTPS')
-        else:
-            stream = Path(source).open('rb')
-        size = getattr(stream, 'headers', {}).get('Content-Length')
-        try: expected = int(size) if size is not None else os.fstat(stream.fileno()).st_size
-        except (AttributeError, OSError, ValueError): expected = None
-        total, next_report = 0, 0.0
-        phase = 'downloading' if str(source).startswith('https://') else 'copying'
-        with stream, temporary.open('wb') as output:
-            while chunk := stream.read(1024 * 1024):
-                if cancelled and cancelled.is_set():
-                    raise InterruptedError('Download cancelled')
-                total += len(chunk)
-                if total > max_bytes:
-                    raise ValueError('Asset exceeds size limit')
-                output.write(chunk)
-                if progress and time.monotonic() >= next_report:
-                    progress(phase, total, expected)
-                    next_report = time.monotonic() + 1
+        total = _transfer(source, temporary, max_bytes, progress, cancelled)
         if progress: progress('verifying', total, total)
         if sha(temporary) != digest:
             raise ValueError('Asset checksum mismatch for ' + destination.name)

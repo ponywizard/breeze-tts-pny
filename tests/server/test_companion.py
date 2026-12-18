@@ -98,7 +98,7 @@ class CompanionChecks(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.fixture = CompanionFixture(Path(self.temp.name)); self.app = self.fixture.app
-        self.server, self.token = create_server(self.app, 0)
+        self.server, self.token = create_server(self.app, 0, web_token=True)
         self.thread = threading.Thread(target=self.server.serve_forever, daemon=True); self.thread.start()
 
     def tearDown(self):

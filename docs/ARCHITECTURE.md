@@ -18,13 +18,13 @@ Global Ponese and disabled-TTS settings still take precedence. Other providers a
 
 ## Release versions
 
-The full game archive reports base project version `0.3.1-maredev`; its cumulative patch reports `0.3.1.2-maredev` through `world/debug/version.gd`. Validation and the optional Windows playtest helper check that effective version. Validation stages both official packs and the cumulative update, so an older base cannot silently stand in for the targeted release.
+The full game archive reports base project version `0.3.2-maredev`. Its cumulative patch reports `0.4.0.1-maredev`. The Windows playtest helper checks the effective version.
 
-The mod and companion have independent versions. Game mod 0.1.3 continues to work with the published companion 0.2.1 and with Breeze Companion 0.3.3. The companion includes the browser UI, model management, reviewed cues and new Pinkie profile introduced in 0.3.0; 0.3.1 adds seed and delivery-direction controls; 0.3.2 adds opt-in LAN browser hosting and named custom voices. Companion 0.3.3 adds selective custom voice removal with undo.
+Game mod 0.1.4 maps current and earlier pony IDs to existing voices. Companion 0.3.4 adds a LAN launcher and optional browser authentication. The two have independent version numbers.
 
 ## Companion UI and model ownership
 
-`serve --web` holds one installation lock through `Companion`, which extends the reference editor's staging/undo workflow. The game API listener and a separate loopback-only management listener share one `Router` and one native renderer. The management listener uses Host/Origin checks and a session token; its privileged endpoints are not added to the game-facing listener.
+`serve --web` holds one installation lock through `Companion`. The game and management listeners share one `Router` and native renderer. `--lan` changes only the game listener. The management listener defaults to loopback and checks Host and Origin. `--web-token` adds a per-session token.
 
 Generation, reference preparation/preview/activation and model load/unload/delete use the router's single operation lock. Model downloads run independently and expose job progress. Loading validates the catalog hash and dependencies before unloading the working model, then checks all native voice metadata before saving the selected model. Failure attempts to restart the previous model. Management and health listeners remain up while the native process changes.
 
